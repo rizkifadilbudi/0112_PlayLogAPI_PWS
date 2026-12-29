@@ -67,7 +67,7 @@
 
         <!-- ==================== 3. GAMES ==================== -->
         <mxCell id="tbl_games" value="games" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#1e3a5f;strokeColor=#0f172a;fontColor=#ffffff;rounded=1;arcSize=6;fontSize=13;" vertex="1" parent="1">
-          <mxGeometry x="810" y="110" width="280" height="300" as="geometry" />
+          <mxGeometry x="810" y="110" width="280" height="327" as="geometry" />
         </mxCell>
         <mxCell id="g_1" value="&lt;b&gt;PK&lt;/b&gt;  id : SERIAL" style="text;strokeColor=none;fillColor=#f8fafc;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;html=1;" vertex="1" parent="tbl_games">
           <mxGeometry y="30" width="280" height="27" as="geometry" />
@@ -93,11 +93,14 @@
         <mxCell id="g_8" value="      cover_url : VARCHAR(255) NULL" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;html=1;" vertex="1" parent="tbl_games">
           <mxGeometry y="219" width="280" height="27" as="geometry" />
         </mxCell>
-        <mxCell id="g_9" value="&lt;b&gt;FK&lt;/b&gt;  created_by : INT NULL" style="text;strokeColor=none;fillColor=#f8fafc;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;html=1;" vertex="1" parent="tbl_games">
+        <mxCell id="g_8b" value="&lt;b&gt;UQ&lt;/b&gt;  rawg_id : INT NULL" style="text;strokeColor=none;fillColor=#f8fafc;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;html=1;" vertex="1" parent="tbl_games">
           <mxGeometry y="246" width="280" height="27" as="geometry" />
         </mxCell>
-        <mxCell id="g_10" value="      created_at / updated_at : TIMESTAMP" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;html=1;" vertex="1" parent="tbl_games">
+        <mxCell id="g_9" value="&lt;b&gt;FK&lt;/b&gt;  created_by : INT NULL" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;html=1;" vertex="1" parent="tbl_games">
           <mxGeometry y="273" width="280" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="g_10" value="      created_at / updated_at : TIMESTAMP" style="text;strokeColor=none;fillColor=#f8fafc;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;html=1;" vertex="1" parent="tbl_games">
+          <mxGeometry y="300" width="280" height="27" as="geometry" />
         </mxCell>
 
         <!-- ==================== 4. GENRES ==================== -->
