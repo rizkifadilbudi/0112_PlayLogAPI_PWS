@@ -214,6 +214,29 @@ const swaggerSpec = {
         responses: { 201: { description: 'Game berhasil ditambahkan' } },
       },
     },
+    '/games/external/search': {
+      get: {
+        tags: ['Games'],
+        summary: 'Cari game langsung dari RAWG API (External API Consumption)',
+        parameters: [
+          { name: 'search', in: 'query', required: true, schema: { type: 'string', example: 'elden ring' } },
+          { name: 'page', in: 'query', schema: { type: 'integer', default: 1 } },
+          { name: 'limit', in: 'query', schema: { type: 'integer', default: 10 } },
+        ],
+        responses: { 200: { description: 'Hasil pencarian game dari RAWG API' } },
+      },
+    },
+    '/games/import/{rawgId}': {
+      post: {
+        tags: ['Games'],
+        summary: 'Import game & genre otomatis dari RAWG API ke katalog lokal (Admin)',
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: 'rawgId', in: 'path', required: true, schema: { type: 'integer', example: 326243 } },
+        ],
+        responses: { 201: { description: 'Game berhasil di-import dari RAWG API' } },
+      },
+    },
     '/play-logs': {
       get: {
         tags: ['PlayLogs'],
