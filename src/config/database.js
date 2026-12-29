@@ -1,12 +1,24 @@
 require('dotenv').config();
 
+const sslConfig =
+  process.env.DB_SSL === 'true'
+    ? {
+        ssl: {
+          require: true,
+          rejectUnauthorized: false,
+        },
+      }
+    : {};
+
 const common = {
+  use_env_variable: process.env.DATABASE_URL ? 'DATABASE_URL' : undefined,
   username: process.env.DB_USER || 'postgres',
   password: process.env.DB_PASSWORD || 'postgres',
   database: process.env.DB_NAME || 'playlog_db',
   host: process.env.DB_HOST || '127.0.0.1',
   port: Number(process.env.DB_PORT) || 5432,
   dialect: 'postgres',
+  dialectOptions: sslConfig,
   define: {
     underscored: true,
     timestamps: true,
@@ -24,17 +36,7 @@ module.exports = {
     logging: false,
   },
   production: {
-    use_env_variable: process.env.DATABASE_URL ? 'DATABASE_URL' : undefined,
     ...common,
     logging: false,
-    dialectOptions:
-      process.env.DB_SSL === 'true'
-        ? {
-            ssl: {
-              require: true,
-              rejectUnauthorized: false,
-            },
-          }
-        : {},
   },
 };
