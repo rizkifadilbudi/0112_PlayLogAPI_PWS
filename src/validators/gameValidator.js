@@ -1,7 +1,26 @@
-const { body, param } = require('express-validator');
+const { body, param, query } = require('express-validator');
 
 const gameIdParamValidator = [
   param('id').isInt({ min: 1 }).withMessage('ID game harus berupa angka positif.'),
+];
+
+const rawgIdParamValidator = [
+  param('rawgId').isInt({ min: 1 }).withMessage('rawgId harus berupa angka positif.'),
+];
+
+const externalSearchValidator = [
+  query('search')
+    .trim()
+    .notEmpty()
+    .withMessage('Query parameter search wajib diisi.'),
+  query('page')
+    .optional()
+    .isInt({ min: 1 })
+    .withMessage('page harus berupa angka positif.'),
+  query('limit')
+    .optional()
+    .isInt({ min: 1, max: 20 })
+    .withMessage('limit harus antara 1 hingga 20.'),
 ];
 
 const createGameValidator = [
@@ -78,6 +97,8 @@ const updateGameValidator = [
 
 module.exports = {
   gameIdParamValidator,
+  rawgIdParamValidator,
+  externalSearchValidator,
   createGameValidator,
   updateGameValidator,
 };
