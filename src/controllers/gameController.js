@@ -1,8 +1,9 @@
 const { Op } = require('sequelize');
 const { Game, Genre, Review, User } = require('../models');
 const AppError = require('../utils/AppError');
-const { sendSuccess, asyncHandler } = require('../utils/response');
+const { sendSuccess, asyncHandler, slugify } = require('../utils/response');
 const { deleteFileIfExists } = require('../middlewares/upload');
+const { searchRawgGames, getRawgGameDetail } = require('../services/rawgService');
 
 const parseGenreIds = (raw) => {
   if (raw === undefined || raw === null || raw === '') return null;
@@ -217,10 +218,75 @@ const deleteGame = asyncHandler(async (req, res, next) => {
   return sendSuccess(res, 200, 'Game berhasil dihapus dari katalog.');
 });
 
+const searchExternalGames = asyncHandler(async (req, res) => {
+  const { search, page = 1, limit = 10 } = req.query;
+  const pageNum = Math.max(1, parseInt(page, 10) || 1);
+  const limitNum = Math.min(20, Math.max(1, parseInt(limit, 10) || 10));
+
+  const data = await searchRawgGames(search, pageNum, limitNum);
+
+  return sendSuccess(res, 200, 'Pencarian game eksternal (RAWG) berhasil.', data.results, {
+    total: data.total,
+    page: data.page,
+    limit: data.page_size,
+  });
+});
+
+const importGameFromRawg = asyncHandler(async (req, res, next) => {
+  const rawgId = parseInt(req.params.rawgId, 10);
+
+  const existing = await Game.findOne({ where: { rawg_id: rawgId } });
+  if (existing) {
+    return next(new AppError('Game dari RAWG ini sudah ada di katalog lokal.', 409));
+  }
+
+  const detail = await getRawgGameDetail(rawgId);
+
+  const game = await Game.create({
+    rawg_id: detail.rawg_id,
+    title: detail.title,
+    developer: detail.developer,
+    publisher: detail.publisher,
+    platform: detail.platform,
+    release_year: detail.release_year,
+    description: detail.description,
+    cover_url: detail.cover_url,
+    created_by: req.user.id,
+  });
+
+  if (detail.genres.length > 0) {
+    const genreInstances = [];
+    for (const g of detail.genres) {
+      const safeSlug = g.slug || slugify(g.name);
+      const [genre] = await Genre.findOrCreate({
+        where: { slug: safeSlug },
+        defaults: { name: g.name, slug: safeSlug },
+      });
+      genreInstances.push(genre);
+    }
+    await game.setGenres(genreInstances);
+  }
+
+  const result = await Game.findByPk(game.id, {
+    include: [
+      {
+        model: Genre,
+        as: 'genres',
+        attributes: ['id', 'name', 'slug'],
+        through: { attributes: [] },
+      },
+    ],
+  });
+
+  return sendSuccess(res, 201, 'Game berhasil di-import dari RAWG API.', result);
+});
+
 module.exports = {
   getAllGames,
   getGameById,
   createGame,
   updateGame,
   deleteGame,
+  searchExternalGames,
+  importGameFromRawg,
 };
