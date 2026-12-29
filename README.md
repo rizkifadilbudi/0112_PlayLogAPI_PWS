@@ -81,3 +81,13 @@ Backend REST API untuk mencatat daftar game (`wishlist`, `playing`, `completed`,
 - **PlayLogs (CRUDS):** `GET /api/play-logs`, `GET /api/play-logs/:id`, `POST /api/play-logs`, `PUT /api/play-logs/:id`, `DELETE /api/play-logs/:id`
 - **ProgressNotes (CRUDS):** `GET /api/progress-notes`, `GET /api/progress-notes/:id`, `POST /api/progress-notes` (upload `screenshot`), `PUT /api/progress-notes/:id` (upload `screenshot`), `DELETE /api/progress-notes/:id`
 - **Reviews (CRUDS):** `GET /api/reviews`, `GET /api/reviews/:id`, `POST /api/reviews`, `PUT /api/reviews/:id`, `DELETE /api/reviews/:id` (Owner / Admin moderasi)
+
+## Pengujian di Postman
+- Panduan lengkap semua endpoint & method: `docs/POSTMAN_TESTING.md`
+- File siap import ke Postman:
+  - Collection: `docs/postman/playlog-api.postman_collection.json`
+  - Environment: `docs/postman/playlog-local.postman_environment.json`
+
+## Progress Mingguan
+- **Week 1:** Perancangan ERD & Use Case diagram, inisialisasi Express.js + PostgreSQL + Sequelize ORM, autentikasi JWT (access & refresh token) + bcrypt, middleware (auth, role, error handling, rate limit, Multer upload, validasi), implementasi 5 fitur CRUDS, dan Swagger UI.
+- **Week 2:** Integrasi external API **RAWG** (`search` & `import` game + genre otomatis ke PostgreSQL), sinkronisasi kolom `rawg_id` di migrasi/model/ERD, dokumentasi pengujian Postman lengkap, serta file Postman Collection & Environment siap import.
