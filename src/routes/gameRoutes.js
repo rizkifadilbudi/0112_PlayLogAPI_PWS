@@ -5,11 +5,29 @@ const { uploadCover } = require('../middlewares/upload');
 const validate = require('../middlewares/validate');
 const {
   gameIdParamValidator,
+  rawgIdParamValidator,
+  externalSearchValidator,
   createGameValidator,
   updateGameValidator,
 } = require('../validators/gameValidator');
 
 const router = express.Router();
+
+// External RAWG API Consumption (diletakkan sebelum /:id)
+router.get(
+  '/external/search',
+  externalSearchValidator,
+  validate,
+  gameController.searchExternalGames
+);
+router.post(
+  '/import/:rawgId',
+  authenticate,
+  authorize('admin'),
+  rawgIdParamValidator,
+  validate,
+  gameController.importGameFromRawg
+);
 
 // Public Read & Search
 router.get('/', gameController.getAllGames);
