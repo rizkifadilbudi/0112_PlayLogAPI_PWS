@@ -77,6 +77,7 @@ Backend REST API untuk mencatat daftar game (`wishlist`, `playing`, `completed`,
 - **Users (Admin):** `GET /api/users`, `GET /api/users/:id`, `PATCH /api/users/:id/role`, `DELETE /api/users/:id`
 - **Genres (CRUDS):** `GET /api/genres`, `GET /api/genres/:id`, `POST /api/genres` (Admin), `PUT /api/genres/:id` (Admin), `DELETE /api/genres/:id` (Admin)
 - **Games (CRUDS):** `GET /api/games`, `GET /api/games/:id`, `POST /api/games` (Admin, upload `cover`), `PUT /api/games/:id` (Admin, upload `cover`), `DELETE /api/games/:id` (Admin)
+- **Games (RAWG API Consumption):** `GET /api/games/external/search?search=...`, `POST /api/games/import/:rawgId` (Admin)
 - **PlayLogs (CRUDS):** `GET /api/play-logs`, `GET /api/play-logs/:id`, `POST /api/play-logs`, `PUT /api/play-logs/:id`, `DELETE /api/play-logs/:id`
 - **ProgressNotes (CRUDS):** `GET /api/progress-notes`, `GET /api/progress-notes/:id`, `POST /api/progress-notes` (upload `screenshot`), `PUT /api/progress-notes/:id` (upload `screenshot`), `DELETE /api/progress-notes/:id`
 - **Reviews (CRUDS):** `GET /api/reviews`, `GET /api/reviews/:id`, `POST /api/reviews`, `PUT /api/reviews/:id`, `DELETE /api/reviews/:id` (Owner / Admin moderasi)
