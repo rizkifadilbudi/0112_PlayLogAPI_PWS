@@ -1,0 +1,925 @@
+{
+  "info": {
+    "_postman_id": "playlog-api-collection-001",
+    "name": "PlayLog API — Complete Collection",
+    "description": "Koleksi lengkap pengujian PlayLog API (Tracker Backlog Game & Review Komunitas). Import bersama file playlog-local.postman_environment.json lalu pilih Environment 'PlayLog Local'.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. System & Health",
+      "item": [
+        {
+          "name": "Root Info",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{host}}/",
+              "host": ["{{host}}"],
+              "path": [""]
+            }
+          }
+        },
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/health",
+              "host": ["{{base_url}}"],
+              "path": ["health"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Auth & Profile",
+      "item": [
+        {
+          "name": "Register Akun Baru",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"gamer_baru\",\n  \"email\": \"gamer_baru@playlog.local\",\n  \"password\": \"Password123!\",\n  \"bio\": \"Suka main game RPG dan Indie\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/register",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "register"]
+            }
+          }
+        },
+        {
+          "name": "Login Admin (Auto-Save Token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.success && res.data && res.data.access_token) {",
+                  "  pm.environment.set('admin_token', res.data.access_token);",
+                  "  pm.environment.set('admin_refresh', res.data.refresh_token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@playlog.local\",\n  \"password\": \"Admin123!\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Login User / Gamer (Auto-Save Token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.success && res.data && res.data.access_token) {",
+                  "  pm.environment.set('user_token', res.data.access_token);",
+                  "  pm.environment.set('user_refresh', res.data.refresh_token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"gamer@playlog.local\",\n  \"password\": \"Gamer123!\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Get Profil Saya (Me)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{user_token}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/auth/me",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "me"]
+            }
+          }
+        },
+        {
+          "name": "Update Profil & Upload Avatar (Multer)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{user_token}}", "type": "string" }]
+            },
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "username", "value": "gamer_satu", "type": "text" },
+                { "key": "bio", "value": "Menamatkan game backlog 2026", "type": "text" },
+                { "key": "avatar", "type": "file", "src": "" }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/me",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "me"]
+            }
+          }
+        },
+        {
+          "name": "Refresh Token (Auto-Update User Token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.success && res.data && res.data.access_token) {",
+                  "  pm.environment.set('user_token', res.data.access_token);",
+                  "  pm.environment.set('user_refresh', res.data.refresh_token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh_token\": \"{{user_refresh}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/refresh",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "refresh"]
+            }
+          }
+        },
+        {
+          "name": "Logout (Revoke Refresh Token)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{user_token}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh_token\": \"{{user_refresh}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/logout",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "logout"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Users (Admin Only)",
+      "item": [
+        {
+          "name": "List & Search Users",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{admin_token}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/users?search=&role=&page=1&limit=10",
+              "host": ["{{base_url}}"],
+              "path": ["users"],
+              "query": [
+                { "key": "search", "value": "" },
+                { "key": "role", "value": "" },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Detail User by ID",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{admin_token}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/users/2",
+              "host": ["{{base_url}}"],
+              "path": ["users", "2"]
+            }
+          }
+        },
+        {
+          "name": "Update User Role",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{admin_token}}", "type": "string" }]
+            },
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"admin\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/users/3/role",
+              "host": ["{{base_url}}"],
+              "path": ["users", "3", "role"]
+            }
+          }
+        },
+        {
+          "name": "Delete User",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{admin_token}}", "type": "string" }]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/users/3",
+              "host": ["{{base_url}}"],
+              "path": ["users", "3"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Genres (CRUDS)",
+      "item": [
+        {
+          "name": "List & Search Genres",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/genres?search=",
+              "host": ["{{base_url}}"],
+              "path": ["genres"],
+              "query": [{ "key": "search", "value": "" }]
+            }
+          }
+        },
+        {
+          "name": "Detail Genre by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/genres/1",
+              "host": ["{{base_url}}"],
+              "path": ["genres", "1"]
+            }
+          }
+        },
+        {
+          "name": "Create Genre (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{admin_token}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Survival Horror\",\n  \"slug\": \"survival-horror\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/genres",
+              "host": ["{{base_url}}"],
+              "path": ["genres"]
+            }
+          }
+        },
+        {
+          "name": "Update Genre (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{admin_token}}", "type": "string" }]
+            },
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Horror\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/genres/6",
+              "host": ["{{base_url}}"],
+              "path": ["genres", "6"]
+            }
+          }
+        },
+        {
+          "name": "Delete Genre (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{admin_token}}", "type": "string" }]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/genres/6",
+              "host": ["{{base_url}}"],
+              "path": ["genres", "6"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Games & RAWG API (CRUDS)",
+      "item": [
+        {
+          "name": "Search External Games (RAWG API)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/games/external/search?search=witcher&page=1&limit=5",
+              "host": ["{{base_url}}"],
+              "path": ["games", "external", "search"],
+              "query": [
+                { "key": "search", "value": "witcher" },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "5" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Import Game from RAWG (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{admin_token}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/games/import/3328",
+              "host": ["{{base_url}}"],
+              "path": ["games", "import", "3328"]
+            }
+          }
+        },
+        {
+          "name": "List & Search Games (Lokal)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/games?search=&platform=&genre=&page=1&limit=10",
+              "host": ["{{base_url}}"],
+              "path": ["games"],
+              "query": [
+                { "key": "search", "value": "" },
+                { "key": "platform", "value": "" },
+                { "key": "genre", "value": "" },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Detail Game by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/games/1",
+              "host": ["{{base_url}}"],
+              "path": ["games", "1"]
+            }
+          }
+        },
+        {
+          "name": "Create Game Manual + Upload Cover (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{admin_token}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "title", "value": "Persona 5 Royal", "type": "text" },
+                { "key": "developer", "value": "Atlus", "type": "text" },
+                { "key": "publisher", "value": "SEGA", "type": "text" },
+                { "key": "platform", "value": "PC, PS5, Nintendo Switch", "type": "text" },
+                { "key": "release_year", "value": "2020", "type": "text" },
+                { "key": "description", "value": "JRPG populer tentang Phantom Thieves.", "type": "text" },
+                { "key": "genre_ids", "value": "1,2", "type": "text" },
+                { "key": "cover", "type": "file", "src": "" }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/games",
+              "host": ["{{base_url}}"],
+              "path": ["games"]
+            }
+          }
+        },
+        {
+          "name": "Update Game + Cover (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{admin_token}}", "type": "string" }]
+            },
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "title", "value": "Persona 5 Royal (Remastered)", "type": "text" },
+                { "key": "genre_ids", "value": "1,3", "type": "text" },
+                { "key": "cover", "type": "file", "src": "" }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/games/4",
+              "host": ["{{base_url}}"],
+              "path": ["games", "4"]
+            }
+          }
+        },
+        {
+          "name": "Delete Game (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{admin_token}}", "type": "string" }]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/games/4",
+              "host": ["{{base_url}}"],
+              "path": ["games", "4"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. PlayLogs / Backlog (CRUDS)",
+      "item": [
+        {
+          "name": "Create PlayLog (Tambah ke Backlog)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{user_token}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"game_id\": 1,\n  \"status\": \"playing\",\n  \"progress_percent\": 35,\n  \"hours_played\": 18.5,\n  \"started_at\": \"2026-12-01\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/play-logs",
+              "host": ["{{base_url}}"],
+              "path": ["play-logs"]
+            }
+          }
+        },
+        {
+          "name": "List & Filter My PlayLogs",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{user_token}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/play-logs?status=&search=&page=1&limit=10",
+              "host": ["{{base_url}}"],
+              "path": ["play-logs"],
+              "query": [
+                { "key": "status", "value": "" },
+                { "key": "search", "value": "" },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Detail PlayLog by ID",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{user_token}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/play-logs/1",
+              "host": ["{{base_url}}"],
+              "path": ["play-logs", "1"]
+            }
+          }
+        },
+        {
+          "name": "Update PlayLog Status / Progress",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{user_token}}", "type": "string" }]
+            },
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"completed\",\n  \"hours_played\": 64.5,\n  \"completed_at\": \"2026-12-30\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/play-logs/1",
+              "host": ["{{base_url}}"],
+              "path": ["play-logs", "1"]
+            }
+          }
+        },
+        {
+          "name": "Delete PlayLog",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{user_token}}", "type": "string" }]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/play-logs/1",
+              "host": ["{{base_url}}"],
+              "path": ["play-logs", "1"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Progress Notes (CRUDS)",
+      "item": [
+        {
+          "name": "Create Progress Note + Upload Screenshot",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{user_token}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "play_log_id", "value": "1", "type": "text" },
+                { "key": "title", "value": "Berhasil Kalahkan Margit", "type": "text" },
+                { "key": "note", "value": "Akhirnya menang setelah upgrade senjata ke +4.", "type": "text" },
+                { "key": "screenshot", "type": "file", "src": "" }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/progress-notes",
+              "host": ["{{base_url}}"],
+              "path": ["progress-notes"]
+            }
+          }
+        },
+        {
+          "name": "List & Search My Progress Notes",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{user_token}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/progress-notes?play_log_id=&search=&page=1&limit=10",
+              "host": ["{{base_url}}"],
+              "path": ["progress-notes"],
+              "query": [
+                { "key": "play_log_id", "value": "" },
+                { "key": "search", "value": "" },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Detail Progress Note by ID",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{user_token}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/progress-notes/1",
+              "host": ["{{base_url}}"],
+              "path": ["progress-notes", "1"]
+            }
+          }
+        },
+        {
+          "name": "Update Progress Note + Screenshot",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{user_token}}", "type": "string" }]
+            },
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "title", "value": "Berhasil Kalahkan Margit & Godrick", "type": "text" },
+                { "key": "note", "value": "Lanjut eksplorasi Liurnia.", "type": "text" },
+                { "key": "screenshot", "type": "file", "src": "" }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/progress-notes/1",
+              "host": ["{{base_url}}"],
+              "path": ["progress-notes", "1"]
+            }
+          }
+        },
+        {
+          "name": "Delete Progress Note",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{user_token}}", "type": "string" }]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/progress-notes/1",
+              "host": ["{{base_url}}"],
+              "path": ["progress-notes", "1"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Reviews Komunitas (CRUDS)",
+      "item": [
+        {
+          "name": "Create Review",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{user_token}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"game_id\": 1,\n  \"rating\": 9,\n  \"title\": \"Open-World Terbaik!\",\n  \"content\": \"Desain dunia sangat luas, menantang, dan memuaskan untuk dijelajahi.\",\n  \"is_spoiler\": false\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/reviews",
+              "host": ["{{base_url}}"],
+              "path": ["reviews"]
+            }
+          }
+        },
+        {
+          "name": "List & Filter Community Reviews",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/reviews?game_id=&min_rating=&is_spoiler=&search=&page=1&limit=10",
+              "host": ["{{base_url}}"],
+              "path": ["reviews"],
+              "query": [
+                { "key": "game_id", "value": "" },
+                { "key": "min_rating", "value": "" },
+                { "key": "is_spoiler", "value": "" },
+                { "key": "search", "value": "" },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Detail Review by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/reviews/1",
+              "host": ["{{base_url}}"],
+              "path": ["reviews", "1"]
+            }
+          }
+        },
+        {
+          "name": "Update My Review (Owner)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{user_token}}", "type": "string" }]
+            },
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 10,\n  \"title\": \"Masterpiece Wajib Main!\",\n  \"content\": \"Setelah tamat 100%, game ini benar-benar layak dapat nilai sempurna.\",\n  \"is_spoiler\": false\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/reviews/1",
+              "host": ["{{base_url}}"],
+              "path": ["reviews", "1"]
+            }
+          }
+        },
+        {
+          "name": "Delete Review (Owner / Admin Moderasi)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{user_token}}", "type": "string" }]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/reviews/1",
+              "host": ["{{base_url}}"],
+              "path": ["reviews", "1"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "9. Negative & Error Handling Tests",
+      "item": [
+        {
+          "name": "[401] Akses Endpoint Protected Tanpa Token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/play-logs",
+              "host": ["{{base_url}}"],
+              "path": ["play-logs"]
+            }
+          }
+        },
+        {
+          "name": "[403] User Biasa Akses Endpoint Admin",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{user_token}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Forbidden Genre\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/genres",
+              "host": ["{{base_url}}"],
+              "path": ["genres"]
+            }
+          }
+        },
+        {
+          "name": "[400] Validasi Input Gagal (Rating > 10)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{user_token}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"game_id\": 1,\n  \"rating\": 15,\n  \"title\": \"Invalid\",\n  \"content\": \"pendek\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/reviews",
+              "host": ["{{base_url}}"],
+              "path": ["reviews"]
+            }
+          }
+        },
+        {
+          "name": "[404] Resource Tidak Ditemukan",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/games/99999",
+              "host": ["{{base_url}}"],
+              "path": ["games", "99999"]
+            }
+          }
+        },
+        {
+          "name": "[404] Endpoint Tidak Ditemukan",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/endpoint-tidak-ada",
+              "host": ["{{base_url}}"],
+              "path": ["endpoint-tidak-ada"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
