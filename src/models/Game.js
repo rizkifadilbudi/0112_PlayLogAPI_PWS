@@ -64,6 +64,11 @@ module.exports = (sequelize, DataTypes) => {
         type: DataTypes.STRING(255),
         allowNull: true,
       },
+      rawg_id: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+        unique: true,
+      },
       created_by: {
         type: DataTypes.INTEGER,
         allowNull: true,
