@@ -12,10 +12,14 @@ const { notFoundHandler, errorHandler } = require('./middlewares/errorHandler');
 
 const app = express();
 
+// Penting untuk express-rate-limit di belakang reverse proxy (Vercel)
+app.set('trust proxy', 1);
+
 // Security & HTTP logging
 app.use(
   helmet({
     crossOriginResourcePolicy: { policy: 'cross-origin' },
+    contentSecurityPolicy: false,
   })
 );
 app.use(cors());
@@ -28,7 +32,10 @@ app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true }));
 
 // Static file serving for uploaded images (avatars, covers, screenshots)
-app.use('/uploads', express.static(path.resolve(process.cwd(), 'uploads')));
+const uploadsBaseDir = process.env.VERCEL
+  ? path.join('/tmp', 'uploads')
+  : path.resolve(process.cwd(), 'uploads');
+app.use('/uploads', express.static(uploadsBaseDir));
 
 // Root info
 app.get('/', (req, res) => {
@@ -40,8 +47,16 @@ app.get('/', (req, res) => {
   });
 });
 
-// Swagger OpenAPI documentation
-app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+// Swagger OpenAPI documentation (menggunakan CDN agar tampil normal di Vercel)
+const swaggerUiOptions = {
+  customCssUrl:
+    'https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/5.17.14/swagger-ui.min.css',
+  customJs: [
+    'https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/5.17.14/swagger-ui-bundle.min.js',
+    'https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/5.17.14/swagger-ui-standalone-preset.min.js',
+  ],
+};
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, swaggerUiOptions));
 
 // Rate limit & main API routes
 app.use('/api', apiLimiter, routes);

@@ -5,9 +5,12 @@ const AppError = require('../utils/AppError');
 
 const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
 const MAX_FILE_SIZE = (Number(process.env.MAX_FILE_SIZE_MB) || 3) * 1024 * 1024;
+const UPLOADS_ROOT = process.env.VERCEL
+  ? path.join('/tmp', 'uploads')
+  : path.resolve(process.cwd(), 'uploads');
 
 const createImageUploader = (subFolder) => {
-  const destinationDir = path.resolve(process.cwd(), 'uploads', subFolder);
+  const destinationDir = path.join(UPLOADS_ROOT, subFolder);
 
   const storage = multer.diskStorage({
     destination: (req, file, cb) => {
@@ -44,7 +47,8 @@ const deleteFileIfExists = (relativeUrlPath) => {
   if (!relativeUrlPath || !relativeUrlPath.startsWith('/uploads/')) {
     return;
   }
-  const fullPath = path.resolve(process.cwd(), relativeUrlPath.replace(/^\//, ''));
+  const relativeInsideUploads = relativeUrlPath.replace(/^\/uploads\//, '');
+  const fullPath = path.join(UPLOADS_ROOT, relativeInsideUploads);
   if (fs.existsSync(fullPath)) {
     fs.unlink(fullPath, () => {});
   }

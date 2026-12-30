@@ -8,6 +8,10 @@ const swaggerSpec = {
   },
   servers: [
     {
+      url: '/api',
+      description: 'Current Server (Vercel / Local)',
+    },
+    {
       url: 'http://localhost:3000/api',
       description: 'Local Development Server',
     },
